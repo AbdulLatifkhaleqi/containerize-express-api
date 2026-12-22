@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import { tasks } from "./task.store.js";
 
-import type { CreateTaskInput, UpdateTaskInput } from "./task.types.js";
+import type { CreateTaskInput, UpdateTaskInput } from "./task.validation.js";
 
 export const createTask = (
   req: Request<{}, {}, CreateTaskInput>,
