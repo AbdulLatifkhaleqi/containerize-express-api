@@ -55,10 +55,7 @@ export const updateTask = (
   const task = tasks.find((item) => item.id === req.params.id);
 
   if (!task) {
-    return res.status(404).json({
-      success: false,
-      message: "Task not found",
-    });
+    throw new AppError("Task not found", 404);
   }
 
   Object.assign(task, req.body);
@@ -73,10 +70,7 @@ export const deleteTask = (req: Request<{ id: string }>, res: Response) => {
   const taskIndex = tasks.findIndex((item) => item.id === req.params.id);
 
   if (taskIndex === -1) {
-    return res.status(404).json({
-      success: false,
-      message: "Task not found",
-    });
+    throw new AppError("Task not found", 404);
   }
 
   tasks.splice(taskIndex, 1);
