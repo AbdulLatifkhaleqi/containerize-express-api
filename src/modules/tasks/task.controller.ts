@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { tasks } from "./task.store.js";
 
 import type { CreateTaskInput, UpdateTaskInput } from "./task.validation.js";
+import { AppError } from "../../utils/app-error.js";
 
 export const createTask = (
   req: Request<{}, {}, CreateTaskInput>,
@@ -38,10 +39,7 @@ export const getTaskById = (req: Request<{ id: string }>, res: Response) => {
   const task = tasks.find((item) => item.id === req.params.id);
 
   if (!task) {
-    return res.status(404).json({
-      success: false,
-      message: "Task not found",
-    });
+    throw new AppError("Task not found", 404);
   }
 
   return res.status(200).json({
