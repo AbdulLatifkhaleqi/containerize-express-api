@@ -9,7 +9,6 @@ import {
 } from "./task.controller.js";
 
 import { validateBody } from "../../middleware/validate.middleware.js";
-
 import { createTaskSchema, updateTaskSchema } from "./task.validation.js";
 
 const router = Router();
