@@ -1,5 +1,4 @@
 import type { Request, Response, NextFunction } from "express";
-
 import type { ZodType } from "zod";
 
 export const validateBody = (schema: ZodType) => {
