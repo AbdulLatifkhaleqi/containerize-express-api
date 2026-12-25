@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteTask = exports.updateTask = exports.getTaskById = exports.getTasks = exports.createTask = void 0;
 const node_crypto_1 = require("node:crypto");
 const task_store_js_1 = require("./task.store.js");
+const app_error_js_1 = require("../../utils/app-error.js");
 const createTask = (req, res) => {
     const { title, description } = req.body;
     const task = {
@@ -29,10 +30,7 @@ exports.getTasks = getTasks;
 const getTaskById = (req, res) => {
     const task = task_store_js_1.tasks.find((item) => item.id === req.params.id);
     if (!task) {
-        return res.status(404).json({
-            success: false,
-            message: "Task not found",
-        });
+        throw new app_error_js_1.AppError("Task not found", 404);
     }
     return res.status(200).json({
         success: true,
@@ -43,10 +41,7 @@ exports.getTaskById = getTaskById;
 const updateTask = (req, res) => {
     const task = task_store_js_1.tasks.find((item) => item.id === req.params.id);
     if (!task) {
-        return res.status(404).json({
-            success: false,
-            message: "Task not found",
-        });
+        throw new app_error_js_1.AppError("Task not found", 404);
     }
     Object.assign(task, req.body);
     return res.status(200).json({
@@ -58,10 +53,7 @@ exports.updateTask = updateTask;
 const deleteTask = (req, res) => {
     const taskIndex = task_store_js_1.tasks.findIndex((item) => item.id === req.params.id);
     if (taskIndex === -1) {
-        return res.status(404).json({
-            success: false,
-            message: "Task not found",
-        });
+        throw new app_error_js_1.AppError("Task not found", 404);
     }
     task_store_js_1.tasks.splice(taskIndex, 1);
     return res.status(200).json({
