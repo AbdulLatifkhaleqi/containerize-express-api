@@ -1,26 +1,23 @@
 import type { Request, Response } from "express";
-import { randomUUID } from "node:crypto";
+import { isValidObjectId } from "mongoose";
 
-import { tasks } from "./task.store.js";
-
+import { TaskModel } from "./task.model.js";
 import type { CreateTaskInput, UpdateTaskInput } from "./task.validation.js";
 import { AppError } from "../../utils/app-error.js";
 
-export const createTask = (
+// Validate MongoDB ObjectId
+const validateTaskId = (id: string): void => {
+  if (!isValidObjectId(id)) {
+    throw new AppError("Invalid task ID", 400);
+  }
+};
+
+// CREATE TASK
+export const createTask = async (
   req: Request<{}, {}, CreateTaskInput>,
   res: Response,
 ) => {
-  const { title, description } = req.body;
-
-  const task = {
-    id: randomUUID(),
-    title,
-    description,
-    completed: false,
-    createdAt: new Date().toISOString(),
-  };
-
-  tasks.push(task);
+  const task = await TaskModel.create(req.body);
 
   return res.status(201).json({
     success: true,
@@ -28,15 +25,27 @@ export const createTask = (
   });
 };
 
-export const getTasks = (_req: Request, res: Response) => {
+// GET ALL TASKS
+export const getTasks = async (_req: Request, res: Response) => {
+  const tasks = await TaskModel.find().sort({
+    createdAt: -1,
+  });
+
   return res.status(200).json({
     success: true,
+    results: tasks.length,
     data: tasks,
   });
 };
 
-export const getTaskById = (req: Request<{ id: string }>, res: Response) => {
-  const task = tasks.find((item) => item.id === req.params.id);
+// GET SINGLE TASK
+export const getTaskById = async (
+  req: Request<{ id: string }>,
+  res: Response,
+) => {
+  validateTaskId(req.params.id);
+
+  const task = await TaskModel.findById(req.params.id);
 
   if (!task) {
     throw new AppError("Task not found", 404);
@@ -48,17 +57,21 @@ export const getTaskById = (req: Request<{ id: string }>, res: Response) => {
   });
 };
 
-export const updateTask = (
+// UPDATE TASK
+export const updateTask = async (
   req: Request<{ id: string }, {}, UpdateTaskInput>,
   res: Response,
 ) => {
-  const task = tasks.find((item) => item.id === req.params.id);
+  validateTaskId(req.params.id);
+
+  const task = await TaskModel.findByIdAndUpdate(req.params.id, req.body, {
+    new: true,
+    runValidators: true,
+  });
 
   if (!task) {
     throw new AppError("Task not found", 404);
   }
-
-  Object.assign(task, req.body);
 
   return res.status(200).json({
     success: true,
@@ -66,14 +79,18 @@ export const updateTask = (
   });
 };
 
-export const deleteTask = (req: Request<{ id: string }>, res: Response) => {
-  const taskIndex = tasks.findIndex((item) => item.id === req.params.id);
+// DELETE TASK
+export const deleteTask = async (
+  req: Request<{ id: string }>,
+  res: Response,
+) => {
+  validateTaskId(req.params.id);
 
-  if (taskIndex === -1) {
+  const task = await TaskModel.findByIdAndDelete(req.params.id);
+
+  if (!task) {
     throw new AppError("Task not found", 404);
   }
-
-  tasks.splice(taskIndex, 1);
 
   return res.status(200).json({
     success: true,
