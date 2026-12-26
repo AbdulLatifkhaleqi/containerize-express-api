@@ -26,18 +26,54 @@ export const createTask = async (
 };
 
 // GET ALL TASKS
-export const getTasks = async (_req: Request, res: Response) => {
-  const tasks = await TaskModel.find().sort({
-    createdAt: -1,
-  });
+export const getTasks = async (req: Request, res: Response) => {
+  // 1. Read pagination parameters
+  const page = Math.max(1, Number(req.query.page) || 1);
+
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+
+  // 2. Calculate skip
+  const skip = (page - 1) * limit;
+
+  // 3. Build filter
+  const filter: { completed?: boolean } = {};
+
+  if (req.query.completed === "true") {
+    filter.completed = true;
+  } else if (req.query.completed === "false") {
+    filter.completed = false;
+  }
+
+  // 4. Read sorting direction
+  const sortOrder = req.query.sort === "asc" ? 1 : -1;
+
+  // 5. Execute database queries
+  const [tasks, totalTasks] = await Promise.all([
+    TaskModel.find(filter)
+      .sort({ createdAt: sortOrder, _id: sortOrder })
+      .skip(skip)
+      .limit(limit),
+
+    TaskModel.countDocuments(filter),
+  ]);
+
+  // 6. Calculate pagination metadata
+  const totalPages = Math.ceil(totalTasks / limit);
 
   return res.status(200).json({
     success: true,
     results: tasks.length,
+    pagination: {
+      currentPage: page,
+      limit,
+      totalTasks,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
     data: tasks,
   });
 };
-
 // GET SINGLE TASK
 export const getTaskById = async (
   req: Request<{ id: string }>,
