@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+export const listTasksQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+
+  completed: z.enum(["true", "false"]).optional(),
+
+  sort: z.enum(["asc", "desc"]).default("desc"),
+});
+
+export type ListTasksQuery = z.infer<typeof listTasksQuerySchema>;
 export const createTaskSchema = z.object({
   title: z
     .string()
