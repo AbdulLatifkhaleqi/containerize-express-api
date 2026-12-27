@@ -8,9 +8,16 @@ import {
   deleteTask,
 } from "./task.controller.js";
 
-import { validateBody } from "../../middleware/validate.middleware.js";
-import { createTaskSchema, updateTaskSchema } from "./task.validation.js";
+import {
+  createTaskSchema,
+  listTasksQuerySchema,
+  updateTaskSchema,
+} from "./task.validation.js";
 
+import { validateBody } from "../../middleware/validate.middleware.js";
+
+///////////////////////////////////////////////////////////
+/////////////////////////////////////////
 const router = Router();
 
 router
