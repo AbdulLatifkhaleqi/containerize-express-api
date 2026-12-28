@@ -27,6 +27,12 @@ const taskSchema = new Schema(
   },
 );
 
+taskSchema.index({
+  completed: 1,
+  createdAt: -1,
+  _id: -1,
+});
+
 export type ITask = InferSchemaType<typeof taskSchema>;
 
 export const TaskModel = model<ITask>("Task", taskSchema);
