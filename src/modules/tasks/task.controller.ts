@@ -1,31 +1,25 @@
 import type { Request, Response } from "express";
-import { isValidObjectId } from "mongoose";
-
-import { TaskModel } from "./task.model.js";
-import { AppError } from "../../utils/app-error.js";
 
 import type {
   CreateTaskInput,
   ListTasksQuery,
   UpdateTaskInput,
 } from "./task.validation.js";
-import { getTasksService } from "./task.service.js";
 
-///////////////////////////////////////
-// Validate MongoDB ObjectId
-const validateTaskId = (id: string): void => {
-  if (!isValidObjectId(id)) {
-    throw new AppError("Invalid task ID", 400);
-  }
-};
+import {
+  createTaskService,
+  getTasksService,
+  getTaskByIdService,
+  updateTaskService,
+  deleteTaskService,
+} from "./task.service.js";
 
-///////////////////////////////////////
 // CREATE TASK
 export const createTask = async (
   req: Request<{}, {}, CreateTaskInput>,
   res: Response,
 ) => {
-  const task = await TaskModel.create(req.body);
+  const task = await createTaskService(req.body);
 
   return res.status(201).json({
     success: true,
@@ -33,13 +27,11 @@ export const createTask = async (
   });
 };
 
-///////////////////////////////////////////////
 // GET ALL TASKS
-export const getTasks = async (
-  req: Request<{}, {}, {}, ListTasksQuery>,
-  res: Response,
-) => {
-  const result = await getTasksService(req.query);
+export const getTasks = async (_req: Request, res: Response) => {
+  const query = res.locals.validatedQuery as ListTasksQuery;
+
+  const result = await getTasksService(query);
 
   return res.status(200).json({
     success: true,
@@ -47,19 +39,12 @@ export const getTasks = async (
   });
 };
 
-/////////////////////////////////////////
 // GET SINGLE TASK
 export const getTaskById = async (
   req: Request<{ id: string }>,
   res: Response,
 ) => {
-  validateTaskId(req.params.id);
-
-  const task = await TaskModel.findById(req.params.id);
-
-  if (!task) {
-    throw new AppError("Task not found", 404);
-  }
+  const task = await getTaskByIdService(req.params.id);
 
   return res.status(200).json({
     success: true,
@@ -67,22 +52,12 @@ export const getTaskById = async (
   });
 };
 
-////////////////////////////////////////////////
 // UPDATE TASK
 export const updateTask = async (
   req: Request<{ id: string }, {}, UpdateTaskInput>,
   res: Response,
 ) => {
-  validateTaskId(req.params.id);
-
-  const task = await TaskModel.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-    runValidators: true,
-  });
-
-  if (!task) {
-    throw new AppError("Task not found", 404);
-  }
+  const task = await updateTaskService(req.params.id, req.body);
 
   return res.status(200).json({
     success: true,
@@ -90,19 +65,12 @@ export const updateTask = async (
   });
 };
 
-////////////////////////////////////////////////
 // DELETE TASK
 export const deleteTask = async (
   req: Request<{ id: string }>,
   res: Response,
 ) => {
-  validateTaskId(req.params.id);
-
-  const task = await TaskModel.findByIdAndDelete(req.params.id);
-
-  if (!task) {
-    throw new AppError("Task not found", 404);
-  }
+  await deleteTaskService(req.params.id);
 
   return res.status(200).json({
     success: true,
