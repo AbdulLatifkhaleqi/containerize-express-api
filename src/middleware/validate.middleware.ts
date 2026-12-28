@@ -1,9 +1,8 @@
-import type { Request, Response, NextFunction, RequestHandler } from "express";
+import type { RequestHandler } from "express";
 import type { ZodType } from "zod";
-import { AppError } from "../utils/app-error";
 
-export const validateBody = (schema: ZodType) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+export const validateBody = (schema: ZodType): RequestHandler => {
+  return (req, res, next) => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
@@ -23,17 +22,23 @@ export const validateBody = (schema: ZodType) => {
   };
 };
 
-//////////////////////////////////////////////////
-////////////////////////////////////////
 export const validateQuery = (schema: ZodType): RequestHandler => {
   return (req, res, next) => {
     const result = schema.safeParse(req.query);
 
     if (!result.success) {
-      return next(new AppError("Invalid query parameters", 422));
+      return res.status(422).json({
+        success: false,
+        message: "Invalid query parameters",
+        errors: result.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
     }
 
     res.locals.validatedQuery = result.data;
+
     next();
   };
 };
