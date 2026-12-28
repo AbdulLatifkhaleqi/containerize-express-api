@@ -28,10 +28,11 @@ export const createTask = async (
 };
 
 // GET ALL TASKS
-export const getTasks = async (_req: Request, res: Response) => {
-  const query = res.locals.validatedQuery as ListTasksQuery;
-
-  const result = await getTasksService(query);
+export const getTasks = async (
+  _req: Request,
+  res: Response<any, { validatedQuery: ListTasksQuery }>,
+) => {
+  const result = await getTasksService(res.locals.validatedQuery);
 
   return res.status(200).json({
     success: true,
