@@ -1,12 +1,6 @@
-import { Schema, model } from "mongoose";
+import { Schema, model, InferSchemaType } from "mongoose";
 
-export interface ITask {
-  title: string;
-  description?: string;
-  completed: boolean;
-}
-
-const taskSchema = new Schema<ITask>(
+const taskSchema = new Schema(
   {
     title: {
       type: String,
@@ -32,5 +26,7 @@ const taskSchema = new Schema<ITask>(
     versionKey: false,
   },
 );
+
+export type ITask = InferSchemaType<typeof taskSchema>;
 
 export const TaskModel = model<ITask>("Task", taskSchema);
