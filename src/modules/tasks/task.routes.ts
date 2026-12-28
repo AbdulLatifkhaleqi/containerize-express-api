@@ -18,20 +18,20 @@ import {
   validateBody,
   validateQuery,
 } from "../../middleware/validate.middleware.js";
-import { getTasksService } from "./task.service.js";
 
-///////////////////////////////////////////////////////////
-/////////////////////////////////////////
 const router = Router();
 
-router.route("/").post(validateBody(createTaskSchema), createTask);
+// GET ALL TASKS
+router.get("/", validateQuery(listTasksQuerySchema), getTasks);
 
+// CREATE TASK
+router.post("/", validateBody(createTaskSchema), createTask);
+
+// GET, UPDATE AND DELETE SINGLE TASK
 router
   .route("/:id")
   .get(getTaskById)
   .patch(validateBody(updateTaskSchema), updateTask)
   .delete(deleteTask);
-
-router.get("/", validateQuery(listTasksQuerySchema), getTasksService);
 
 export default router;
