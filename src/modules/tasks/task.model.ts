@@ -27,11 +27,28 @@ const taskSchema = new Schema(
   },
 );
 
-taskSchema.index({
-  completed: 1,
-  createdAt: -1,
-  _id: -1,
-});
+// Index for default task listing
+taskSchema.index(
+  {
+    createdAt: -1,
+    _id: -1,
+  },
+  {
+    name: "tasks_createdAt_id_idx",
+  },
+);
+
+// Index for filtered task listing
+taskSchema.index(
+  {
+    completed: 1,
+    createdAt: -1,
+    _id: -1,
+  },
+  {
+    name: "tasks_completed_createdAt_id_idx",
+  },
+);
 
 export type ITask = InferSchemaType<typeof taskSchema>;
 
