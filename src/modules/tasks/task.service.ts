@@ -1,7 +1,5 @@
-import { isValidObjectId } from "mongoose";
-
-import { AppError } from "../../utils/app-error.js";
 import { TaskModel } from "./task.model.js";
+import { AppError } from "../../utils/app-error.js";
 
 import type {
   CreateTaskInput,
@@ -9,19 +7,12 @@ import type {
   UpdateTaskInput,
 } from "./task.validation.js";
 
-// VALIDATE TASK ID
-const validateTaskId = (id: string): void => {
-  if (!isValidObjectId(id)) {
-    throw new AppError("Invalid task ID", 400);
-  }
-};
-
-// CREATE TASK
+// CREATE
 export const createTaskService = async (input: CreateTaskInput) => {
   return TaskModel.create(input);
 };
 
-// GET ALL TASKS
+// GET ALL
 export const getTasksService = async (query: ListTasksQuery) => {
   const { page, limit, completed, sort } = query;
 
@@ -51,7 +42,6 @@ export const getTasksService = async (query: ListTasksQuery) => {
 
   return {
     results: tasks.length,
-
     pagination: {
       currentPage: page,
       limit,
@@ -60,15 +50,12 @@ export const getTasksService = async (query: ListTasksQuery) => {
       hasNextPage: page < totalPages,
       hasPreviousPage: page > 1,
     },
-
     data: tasks,
   };
 };
 
-// GET SINGLE TASK
+// GET SINGLE
 export const getTaskByIdService = async (id: string) => {
-  validateTaskId(id);
-
   const task = await TaskModel.findById(id);
 
   if (!task) {
@@ -78,10 +65,8 @@ export const getTaskByIdService = async (id: string) => {
   return task;
 };
 
-// UPDATE TASK
+// UPDATE
 export const updateTaskService = async (id: string, input: UpdateTaskInput) => {
-  validateTaskId(id);
-
   const task = await TaskModel.findByIdAndUpdate(id, input, {
     new: true,
     runValidators: true,
@@ -94,10 +79,8 @@ export const updateTaskService = async (id: string, input: UpdateTaskInput) => {
   return task;
 };
 
-// DELETE TASK
+// DELETE
 export const deleteTaskService = async (id: string) => {
-  validateTaskId(id);
-
   const task = await TaskModel.findByIdAndDelete(id);
 
   if (!task) {
