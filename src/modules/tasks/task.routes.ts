@@ -21,13 +21,11 @@ import {
 
 const router = Router();
 
-// GET ALL TASKS
-router.get("/", validateQuery(listTasksQuerySchema), getTasks);
+router
+  .route("/")
+  .post(validateBody(createTaskSchema), createTask)
+  .get(validateQuery(listTasksQuerySchema), getTasks);
 
-// CREATE TASK
-router.post("/", validateBody(createTaskSchema), createTask);
-
-// GET, UPDATE AND DELETE SINGLE TASK
 router
   .route("/:id")
   .get(getTaskById)
