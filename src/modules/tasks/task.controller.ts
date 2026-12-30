@@ -1,4 +1,7 @@
 import type { Request, Response } from "express";
+import { isValidObjectId } from "mongoose";
+
+import { AppError } from "../../utils/app-error.js";
 
 import type {
   CreateTaskInput,
@@ -14,7 +17,13 @@ import {
   deleteTaskService,
 } from "./task.service.js";
 
-// CREATE TASK
+const validateTaskId = (id: string): void => {
+  if (!isValidObjectId(id)) {
+    throw new AppError("Invalid task ID", 400);
+  }
+};
+
+// CREATE
 export const createTask = async (
   req: Request<{}, {}, CreateTaskInput>,
   res: Response,
@@ -27,7 +36,7 @@ export const createTask = async (
   });
 };
 
-// GET ALL TASKS
+// GET ALL
 export const getTasks = async (
   _req: Request,
   res: Response<any, { validatedQuery: ListTasksQuery }>,
@@ -40,11 +49,13 @@ export const getTasks = async (
   });
 };
 
-// GET SINGLE TASK
+// GET SINGLE
 export const getTaskById = async (
   req: Request<{ id: string }>,
   res: Response,
 ) => {
+  validateTaskId(req.params.id);
+
   const task = await getTaskByIdService(req.params.id);
 
   return res.status(200).json({
@@ -53,11 +64,13 @@ export const getTaskById = async (
   });
 };
 
-// UPDATE TASK
+// UPDATE
 export const updateTask = async (
   req: Request<{ id: string }, {}, UpdateTaskInput>,
   res: Response,
 ) => {
+  validateTaskId(req.params.id);
+
   const task = await updateTaskService(req.params.id, req.body);
 
   return res.status(200).json({
@@ -66,11 +79,13 @@ export const updateTask = async (
   });
 };
 
-// DELETE TASK
+// DELETE
 export const deleteTask = async (
   req: Request<{ id: string }>,
   res: Response,
 ) => {
+  validateTaskId(req.params.id);
+
   await deleteTaskService(req.params.id);
 
   return res.status(200).json({
